@@ -80,6 +80,7 @@ function adicionarFiltros(req, opcoes) {
     const condicoes = [];
     const parametros = [];
     const componenteId = validarComponenteId(req.query.componente_id);
+    
 
     if (componenteId !== null) {
         if (Array.isArray(opcoes.componenteColumn)) {

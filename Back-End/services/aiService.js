@@ -1,4 +1,6 @@
-require('dotenv').config();
+const path = require('path');
+
+require('dotenv').config({ path: path.resolve(__dirname, '..', '.env') });
 
 const Groq = require('groq-sdk');
 const { toolDefinitions } = require('../tools/registry');
@@ -6,6 +8,41 @@ const { executeTool } = require('../tools/toolExecutor');
 
 const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
 let clienteGroq;
+
+const ESQUEMA_RECOMENDACOES = {
+    type: 'object',
+    properties: {
+        recomendacoes: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: {
+                    componente_id: { type: 'integer' },
+                    titulo: { type: 'string' },
+                    prioridade: {
+                        type: 'string',
+                        enum: ['alta', 'media', 'baixa'],
+                    },
+                    sugestao: { type: 'string' },
+                    beneficio: { type: 'string' },
+                    impacto: { type: 'string' },
+                },
+                required: [
+                    'componente_id',
+                    'titulo',
+                    'prioridade',
+                    'sugestao',
+                    'beneficio',
+                    'impacto',
+                ],
+                additionalProperties: false,
+            },
+        },
+        justificativa: { type: 'string' },
+    },
+    required: ['recomendacoes', 'justificativa'],
+    additionalProperties: false,
+};
 
 const SYSTEM_PROMPT = `
 Você é o assistente de inteligência artificial do Infravision.
@@ -145,6 +182,14 @@ Não invente métricas, nomes, economia ou valores financeiros. Não há dados d
             },
         ],
         temperature: 0.2,
+        response_format: {
+            type: 'json_schema',
+            json_schema: {
+                name: 'recomendacoes_infraestrutura',
+                strict: true,
+                schema: ESQUEMA_RECOMENDACOES,
+            },
+        },
     });
 
     const conteudo = resposta.choices[0]?.message?.content;

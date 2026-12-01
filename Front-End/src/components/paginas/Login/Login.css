@@ -4,8 +4,6 @@
 * {
     margin: 0;
     padding: 0;
-     cursor: default;
-
 }
 
 
@@ -106,7 +104,7 @@ body {
     color: white;
 
     font-size: 20px;
-    font-weight: bolf;
+    font-weight: bold;
 
     margin-bottom: 25px;
 }
@@ -221,6 +219,75 @@ body {
     font-size: 13px;
 
     text-align: center;
+}
+
+.login-change-link {
+    display: block;
+    text-align: right;
+    color: #b58aff;
+    font-size: 13px;
+    margin: -12px 0 16px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.login-change-link:hover {
+    text-decoration: underline;
+}
+
+.login-change-link:focus-visible {
+    outline: 2px solid #b58aff;
+    outline-offset: 4px;
+}
+
+.reset-card .input-group {
+    margin-bottom: 16px;
+}
+
+.reset-card .login-card-title {
+    margin-bottom: 8px;
+}
+
+.reset-description {
+    color: #c9bedf;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.reset-card small {
+    display: block;
+    margin: 6px 0 0;
+}
+
+.reset-show {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #d7cfea;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.reset-show input {
+    width: auto;
+    height: auto;
+}
+
+.reset-back {
+    text-align: center;
+    margin: 16px 0 0;
+}
+
+.login-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+.login-page,
+.login-card,
+.login-form input {
+    box-sizing: border-box;
 }
 
 

@@ -31,6 +31,33 @@ const Usuarios = {
         }
     },
 
+    alterarSenhaLogin: async (usuario, senhaAtual, novaSenha) => {
+        const consulta = await Usuarios.getUsuario(usuario);
+        const conta = consulta[0];
+
+        if (!conta) {
+            return null;
+        }
+
+        const senhaAtualValida = conta.senha.startsWith('$2')
+            ? await bcrypt.compare(senhaAtual, conta.senha)
+            : senhaAtual === conta.senha;
+
+        if (!senhaAtualValida) {
+            return null;
+        }
+
+        const senhaHash = await bcrypt.hash(novaSenha, 10);
+        const resultado = await executeQuery(
+            'UPDATE usuario SET senha = ? WHERE id = ? AND BINARY senha = ?',
+            [senhaHash, conta.id, conta.senha]
+        );
+
+        return resultado.affectedRows > 0
+            ? { id: conta.id, usuario: conta.usuario }
+            : null;
+    },
+
     getUsuario: async (usuario) => {
         try {
             return await executeQuery(

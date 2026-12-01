@@ -14,6 +14,7 @@ const routers = express.Router();
 
 
 routers.post('/login', usuarioController.LoginUsuario);
+routers.post('/login/mudar-senha', usuarioController.AlterarSenhaLogin);
 routers.get('/ListarPerfil/:id', usuarioController.PerfilUsuario);
 routers.put('/AtualizarPerfil/:id', usuarioController.AtualizarPerfilUsuario);
 routers.put('/AtualizarSenhaPerfil/:id/senha', usuarioController.AtualizarSenhaUsuario);

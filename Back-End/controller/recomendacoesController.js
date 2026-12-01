@@ -32,6 +32,71 @@ function normalizarMetricas(linhas) {
     }).filter((metrica) => CAMPOS_METRICAS.some((campo) => metrica[campo] !== null));
 }
 
+function descreverErroIA(erro) {
+    const status = Number(erro.status || erro.statusCode);
+
+    if (status === 401) {
+        return {
+            codigo: 'GROQ_401',
+            mensagem: 'A Groq recusou a chave da API. Confira se GROQ_API_KEY está válida.',
+        };
+    }
+
+    if (status === 403) {
+        return {
+            codigo: 'GROQ_403',
+            mensagem: 'A chave da Groq não tem permissão para usar este modelo.',
+        };
+    }
+
+    if (status === 404) {
+        return {
+            codigo: 'GROQ_404',
+            mensagem: 'O modelo configurado não foi encontrado pela Groq. Confira GROQ_MODEL.',
+        };
+    }
+
+    if (status === 429) {
+        return {
+            codigo: 'GROQ_429',
+            mensagem: 'A Groq atingiu o limite de requisições ou de uso da conta. Tente novamente mais tarde.',
+        };
+    }
+
+    if (status >= 500) {
+        return {
+            codigo: `GROQ_${status}`,
+            mensagem: 'O serviço da Groq está indisponível no momento. Tente novamente mais tarde.',
+        };
+    }
+
+    if (status === 400) {
+        return {
+            codigo: 'GROQ_400',
+            mensagem: 'A Groq rejeitou o formato da solicitação. Confira o modelo e o formato de saída configurados.',
+        };
+    }
+
+    if (erro.message === 'A variável GROQ_API_KEY não está configurada no arquivo .env.') {
+        return {
+            codigo: 'GROQ_SEM_CHAVE',
+            mensagem: erro.message,
+        };
+    }
+
+    if (/^A Groq (?:retornou|não retornou)/.test(erro.message)) {
+        return {
+            codigo: 'GROQ_RESPOSTA_INVALIDA',
+            mensagem: erro.message,
+        };
+    }
+
+    return {
+        codigo: 'GROQ_ERRO',
+        mensagem: 'Não foi possível consultar a Groq. Verifique a conexão e o log do back-end.',
+    };
+}
+
 const recomendacoesController = {
     listar: async (req, res) => {
         try {
@@ -98,9 +163,15 @@ const recomendacoesController = {
         try {
             resultadoIA = await gerarRecomendacoes(metricas, analises);
         } catch (erro) {
-            console.error('Erro ao gerar recomendações com IA:', erro.message);
+            const diagnostico = descreverErroIA(erro);
+            console.error('Erro ao gerar recomendações com IA:', {
+                codigo: diagnostico.codigo,
+                status: erro.status || erro.statusCode || null,
+                mensagem: erro.message,
+            });
             return res.status(502).json({
-                erro: 'Não foi possível gerar recomendações válidas com o serviço de IA.',
+                erro: diagnostico.mensagem,
+                codigo: diagnostico.codigo,
             });
         }
 

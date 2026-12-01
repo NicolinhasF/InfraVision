@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 import "./paginas/Login/Login.css";
@@ -77,13 +77,15 @@ function MainLogin() {
 
                         <div className="input-group">
 
-                            <label>
+                            <label htmlFor="login-usuario">
                                 Usuário:
                             </label>
 
                             <input
+                                id="login-usuario"
                                 type="text"
                                 placeholder="Digite seu usuário"
+                                autoComplete="username"
                                 value={usuario}
                                 onChange={(e) =>
                                     setUsuario(e.target.value)
@@ -96,13 +98,15 @@ function MainLogin() {
 
                         <div className="input-group">
 
-                            <label>
+                            <label htmlFor="login-senha">
                                 Senha:
                             </label>
 
                             <input
+                                id="login-senha"
                                 type="password"
                                 placeholder="••••••••"
+                                autoComplete="current-password"
                                 value={senha}
                                 onChange={(e) =>
                                     setSenha(e.target.value)
@@ -112,6 +116,13 @@ function MainLogin() {
 
                         </div>
 
+                        <Link
+                            className="login-change-link"
+                            to="/mudar-senha"
+                            state={{ usuario }}
+                        >
+                            Mudar senha
+                        </Link>
 
                         <button
                             type="submit"

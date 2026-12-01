@@ -1,5 +1,6 @@
 
 import Login from "./components/paginas/Login/Login";
+import ResetSenha from "./components/paginas/Login/ReseteSenha";
 import Dashboard from "./components/paginas/Dashboard/Dashboard";
 import Perfil from "./components/paginas/Perfil/Perfil";
 import Servidores from "./components/paginas/Servidores/Servidores";
@@ -23,6 +24,7 @@ function App() {
         <Routes>
          
           <Route path="/" element={<Login />} />
+          <Route path="/mudar-senha" element={<ResetSenha />} />
       
           <Route path="/home" element={<Dashboard />} />
           <Route path="/perfil" element={<Perfil />} />

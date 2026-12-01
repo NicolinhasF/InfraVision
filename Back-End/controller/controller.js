@@ -36,6 +36,53 @@ const usuarioController = {
         }
     },
 
+    AlterarSenhaLogin: async (req, res) => {
+        const {
+            usuario,
+            senhaAtual,
+            novaSenha,
+            confirmarSenha,
+        } = req.body || {};
+
+        if (
+            typeof usuario !== 'string' ||
+            !usuario.trim() ||
+            typeof senhaAtual !== 'string' ||
+            !senhaAtual ||
+            typeof novaSenha !== 'string' ||
+            Array.from(novaSenha).length < 7 ||
+            Buffer.byteLength(novaSenha, 'utf8') > 72 ||
+            novaSenha !== confirmarSenha
+        ) {
+            return res.status(400).json({
+                msg: 'Informe os campos corretamente. A nova senha deve ter mais de 6 caracteres, até 72 bytes, e a confirmação deve coincidir.',
+            });
+        }
+
+        try {
+            const conta = await usuarioModel.alterarSenhaLogin(
+                usuario.trim(),
+                senhaAtual,
+                novaSenha
+            );
+
+            if (!conta) {
+                return res.status(401).json({
+                    msg: 'Usuário ou senha atual incorretos. Tente novamente.',
+                });
+            }
+
+            return res.status(200).json({
+                msg: 'Senha alterada com sucesso',
+                ...conta,
+            });
+        } catch (error) {
+            console.error('Erro ao alterar senha:', error.message);
+
+            return res.status(500).json({ msg: 'Erro no servidor' });
+        }
+    },
+
     PerfilUsuario: async (req, res) => {
         const id = Number(req.params.id);
 
